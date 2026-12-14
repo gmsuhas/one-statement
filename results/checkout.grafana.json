@@ -1,0 +1,133 @@
+{
+  "uid": "same-board-checkout",
+  "title": "checkout",
+  "tags": [
+    "same-board",
+    "checkout"
+  ],
+  "schemaVersion": 39,
+  "timezone": "utc",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "editable": false,
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Is it up",
+      "description": "Span count by operation. A gap is the outage.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "rawSql": "SELECT toStartOfMinute(Timestamp) AS time, SpanName AS series, count() AS value\nFROM otel_traces\nWHERE ResourceAttributes['service.name'] = 'checkout'\n  AND $__timeFilter(Timestamp)\nGROUP BY time, series\nORDER BY time",
+          "format": 2
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "What is failing",
+      "description": "Error and fatal log lines, grouped by the line.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "rawSql": "SELECT toStartOfMinute(Timestamp) AS time, Body AS series, count() AS value\nFROM otel_logs\nWHERE ResourceAttributes['service.name'] = 'checkout' AND SeverityText IN ('ERROR', 'FATAL')\n  AND $__timeFilter(Timestamp)\nGROUP BY time, series\nORDER BY time",
+          "format": 2
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "What is slow",
+      "description": "p99 span duration in nanoseconds, by operation. Read from otel_traces, where Duration and SpanName are columns. The histogram table stores buckets, not one row per span, so it cannot answer this split.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "rawSql": "SELECT toStartOfMinute(Timestamp) AS time, SpanName AS series, quantile(0.99)(Duration) AS value\nFROM otel_traces\nWHERE ResourceAttributes['service.name'] = 'checkout'\n  AND $__timeFilter(Timestamp)\nGROUP BY time, series\nORDER BY time",
+          "format": 2
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "What changed",
+      "description": "Error spans by deployed version. A new version that owns the errors is the change.",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "clickhouse"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "clickhouse"
+          },
+          "editorType": "sql",
+          "queryType": "timeseries",
+          "rawSql": "SELECT toStartOfMinute(Timestamp) AS time, ResourceAttributes['service.version'] AS series, count() AS value\nFROM otel_traces\nWHERE ResourceAttributes['service.name'] = 'checkout' AND StatusCode = 'STATUS_CODE_ERROR'\n  AND $__timeFilter(Timestamp)\nGROUP BY time, series\nORDER BY time",
+          "format": 2
+        }
+      ]
+    }
+  ]
+}

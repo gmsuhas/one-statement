@@ -1,0 +1,91 @@
+{
+  "name": "checkout",
+  "query": "service.name:checkout",
+  "tags": [
+    "same-board",
+    "checkout"
+  ],
+  "charts": [
+    {
+      "id": "health",
+      "name": "Is it up",
+      "x": 0,
+      "y": 0,
+      "w": 6,
+      "h": 8,
+      "asRatio": false,
+      "series": [
+        {
+          "type": "time",
+          "dataSource": "events",
+          "aggFn": "count",
+          "where": "",
+          "groupBy": [
+            "SpanName"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errors",
+      "name": "What is failing",
+      "x": 6,
+      "y": 0,
+      "w": 6,
+      "h": 8,
+      "asRatio": false,
+      "series": [
+        {
+          "type": "time",
+          "dataSource": "events",
+          "aggFn": "count",
+          "where": "SeverityText IN ('ERROR', 'FATAL')",
+          "groupBy": [
+            "Body"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "latency",
+      "name": "What is slow",
+      "x": 0,
+      "y": 8,
+      "w": 6,
+      "h": 8,
+      "asRatio": false,
+      "series": [
+        {
+          "type": "time",
+          "dataSource": "events",
+          "aggFn": "p99",
+          "where": "",
+          "groupBy": [
+            "SpanName"
+          ],
+          "field": "Duration"
+        }
+      ]
+    },
+    {
+      "id": "changed",
+      "name": "What changed",
+      "x": 6,
+      "y": 8,
+      "w": 6,
+      "h": 8,
+      "asRatio": false,
+      "series": [
+        {
+          "type": "time",
+          "dataSource": "events",
+          "aggFn": "count",
+          "where": "StatusCode = 'STATUS_CODE_ERROR'",
+          "groupBy": [
+            "ResourceAttributes['service.version']"
+          ]
+        }
+      ]
+    }
+  ]
+}

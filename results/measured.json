@@ -1,0 +1,39 @@
+{
+  "clickhouse": "26.12.1.2762",
+  "service": "checkout",
+  "measured": {
+    "Is it up": {
+      "getCart": 1,
+      "placeOrder": 3
+    },
+    "What is failing": {
+      "disk full": 1,
+      "timeout talking to payments": 2
+    },
+    "What is slow": {
+      "getCart": 20000000,
+      "placeOrder": 892000000
+    },
+    "What changed": {
+      "1.3.0": 2
+    }
+  },
+  "expected": {
+    "Is it up": {
+      "getCart": 1,
+      "placeOrder": 3
+    },
+    "What is failing": {
+      "disk full": 1,
+      "timeout talking to payments": 2
+    },
+    "What is slow": {
+      "getCart": 20000000,
+      "placeOrder": 892000000
+    },
+    "What changed": {
+      "1.3.0": 2
+    }
+  },
+  "match": true
+}
