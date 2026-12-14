@@ -1,12 +1,13 @@
-# same-board
+# one-statement
 
-One service, four questions, two dashboards that cannot drift apart.
+One statement of four questions, written out as both dashboards.
 
 **TLDR.** A team builds the board in Grafana, then someone rebuilds it in
-ClickStack, and the two stop asking the same thing. same-board states the
-four questions once and writes both documents from that statement. A service
-name that would change the filter is rejected. Nothing here deploys either
-product.
+ClickStack, and the two stop asking the same thing. one-statement states
+the four questions once and writes both documents from that statement. The
+HyperDX filter is a search, the Grafana filter is SQL, and they are two
+spellings of one predicate. A service name that would change the filter is
+rejected. Nothing here deploys either product.
 
 Read this if two groups are each drawing "the service dashboard" and you
 want them to start from the same questions. If you already have one UI and
@@ -25,13 +26,25 @@ Every question is filtered to `service.name`. The attribute names are the
 OpenTelemetry ones (`service.name`, `deployment.environment.name`,
 `service.version`), read from the semantic conventions on 2026-12-13.
 
+The two spellings of the predicate beyond that filter:
+
+| Question | HyperDX search | ClickHouse SQL |
+| --- | --- | --- |
+| errors | `level:ERROR OR level:FATAL` | `SeverityText IN ('ERROR', 'FATAL')` |
+| changed | `level:error` | `StatusCode = 'STATUS_CODE_ERROR'` |
+
+HyperDX's search is `property:value`, case-insensitive, combined with AND
+and OR. That is the search page, read on 2026-12-13, and it is the syntax
+the dashboard `where` field takes. It is not SQL, so the SQL spelling never
+goes in that field.
+
 Latency reads `otel_traces`, not the histogram table. A histogram stores
 buckets, so it has no `SpanName` column to split on. p99 of `Duration` on
 the span table is the question both UIs can ask.
 
 ## The two documents
 
-HyperDX takes a dashboard whose `query` is the service filter and whose
+HyperDX takes a dashboard whose `query` is `service.name:checkout` and whose
 charts are the four questions. The shape is the create-dashboard body at
 `https://www.hyperdx.io/docs/api/dashboards`, read on 2026-12-13. Grafana
 takes the same four questions as SQL against a ClickHouse datasource named
@@ -86,10 +99,10 @@ Neither needs a ClickHouse binary.
 ## What this does not do
 
 It does not import the JSON into HyperDX or Grafana, and it does not check
-that a running HyperDX accepts the chart body. The Grafana check runs the
-SQL in `clickhouse local` after removing `$__timeFilter`, so the macro
-itself is unchecked. It does not page anyone: an alarm is a different
-product from a board. It assumes the ClickStack OTel table names
-(`otel_logs`, `otel_traces`) and resource attributes stored in
-`ResourceAttributes`. A collector that flattens those attributes to columns
-will not match this SQL.
+that a running HyperDX accepts the chart body. The search spelling is taken
+from the docs and is not executed. The Grafana check runs the SQL in
+`clickhouse local` after removing `$__timeFilter`, so the macro itself is
+unchecked. It does not page anyone: an alarm is a different product from a
+board. It assumes the ClickStack OTel table names (`otel_logs`,
+`otel_traces`) and resource attributes stored in `ResourceAttributes`. A
+collector that flattens those attributes to columns will not match this SQL.

@@ -56,6 +56,15 @@ class BoardTest(unittest.TestCase):
         check_hyperdx(built["hyperdx"])
         check_grafana(built["grafana"])
 
+    def test_hyperdx_filters_are_search_not_sql(self):
+        built = build("checkout")
+        by_id = {c["id"]: c for c in built["hyperdx"]["charts"]}
+        self.assertEqual(by_id["errors"]["series"][0]["where"], "level:ERROR OR level:FATAL")
+        self.assertEqual(by_id["changed"]["series"][0]["where"], "level:error")
+        for chart in built["hyperdx"]["charts"]:
+            self.assertNotIn("SELECT", chart["series"][0]["where"])
+            self.assertNotIn("IN (", chart["series"][0]["where"])
+
     def test_a_renamed_chart_is_rejected(self):
         built = build("checkout")
         built["hyperdx"]["charts"][0]["name"] = "Something else"

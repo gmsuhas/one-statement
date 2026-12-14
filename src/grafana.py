@@ -41,9 +41,9 @@ def dashboard(service):
     """One Grafana dashboard, four panels, one SQL each, one service."""
     service = require(service)
     return {
-        "uid": f"same-board-{service}",
+        "uid": f"one-statement-{service}",
         "title": service,
-        "tags": ["same-board", service],
+        "tags": ["one-statement", service],
         "schemaVersion": SCHEMA_VERSION,
         "timezone": "utc",
         "time": {"from": "now-1h", "to": "now"},

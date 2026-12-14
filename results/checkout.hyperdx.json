@@ -2,7 +2,7 @@
   "name": "checkout",
   "query": "service.name:checkout",
   "tags": [
-    "same-board",
+    "one-statement",
     "checkout"
   ],
   "charts": [
@@ -39,7 +39,7 @@
           "type": "time",
           "dataSource": "events",
           "aggFn": "count",
-          "where": "SeverityText IN ('ERROR', 'FATAL')",
+          "where": "level:ERROR OR level:FATAL",
           "groupBy": [
             "Body"
           ]
@@ -80,7 +80,7 @@
           "type": "time",
           "dataSource": "events",
           "aggFn": "count",
-          "where": "StatusCode = 'STATUS_CODE_ERROR'",
+          "where": "level:error",
           "groupBy": [
             "ResourceAttributes['service.version']"
           ]

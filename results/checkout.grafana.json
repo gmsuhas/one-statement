@@ -1,8 +1,8 @@
 {
-  "uid": "same-board-checkout",
+  "uid": "one-statement-checkout",
   "title": "checkout",
   "tags": [
-    "same-board",
+    "one-statement",
     "checkout"
   ],
   "schemaVersion": 39,

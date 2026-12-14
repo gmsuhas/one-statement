@@ -4,10 +4,12 @@ Each question names the rows it counts and the split it uses. The HyperDX
 chart and the Grafana panel are renderings of the same question, so a change
 to a filter lands in both or in neither.
 
-HyperDX searches events with a Lucene filter and aggregates in the product.
-Grafana has no event search, so the same filter becomes a ClickHouse WHERE
-against the OTel table the ClickStack collector writes. The SQL is the
-Grafana rendering, not a second definition.
+Each question carries two spellings of one predicate. `search` is the
+HyperDX filter, which is full-text property search (`property:value`,
+case-insensitive, combined with AND and OR), read from the HyperDX search
+docs on 2026-12-13. `where` is the same predicate as ClickHouse SQL, which
+is the only filter Grafana's ClickHouse plugin runs. A question with one
+and not the other is rejected.
 """
 
 from src.contract import (
@@ -25,13 +27,19 @@ from src.contract import (
 )
 
 
-def _severity_in():
+def _severity_sql():
     quoted = ", ".join(f"'{level}'" for level in ERROR_SEVERITIES)
     return f"{SEVERITY} IN ({quoted})"
 
 
-# Questions in display order. `split` is the group-by. `where` is everything
-# beyond the service filter, which both renderers add themselves.
+def _severity_search():
+    # HyperDX matches a property on one value and combines with OR.
+    return " OR ".join(f"level:{level}" for level in ERROR_SEVERITIES)
+
+
+# Questions in display order. `split` is the group-by. `search` and `where`
+# are the two spellings of the predicate beyond the service filter, which
+# both renderers add themselves.
 QUESTIONS = (
     {
         "id": "health",
@@ -40,6 +48,7 @@ QUESTIONS = (
         "table": TRACES,
         "agg": "count",
         "field": None,
+        "search": "",
         "where": "",
         "split": SPAN,
         "note": "Span count by operation. A gap is the outage.",
@@ -51,7 +60,8 @@ QUESTIONS = (
         "table": LOGS,
         "agg": "count",
         "field": None,
-        "where": _severity_in(),
+        "search": _severity_search(),
+        "where": _severity_sql(),
         "split": BODY,
         "note": "Error and fatal log lines, grouped by the line.",
     },
@@ -62,6 +72,7 @@ QUESTIONS = (
         "table": TRACES,
         "agg": "p99",
         "field": DURATION_NS,
+        "search": "",
         "where": "",
         "split": SPAN,
         "note": "p99 span duration in nanoseconds, by operation. Read from otel_traces, where Duration and SpanName are columns. The histogram table stores buckets, not one row per span, so it cannot answer this split.",
@@ -73,6 +84,7 @@ QUESTIONS = (
         "table": TRACES,
         "agg": "count",
         "field": None,
+        "search": "level:error",
         "where": f"{STATUS} = '{ERROR_STATUS}'",
         "split": resource("service.version"),
         "note": "Error spans by deployed version. A new version that owns the errors is the change.",

@@ -6,6 +6,10 @@ takes `name`, `query`, `tags`, and `charts`. A chart holds series that share
 one type and one groupBy. `query` is the dashboard-wide filter, so the
 service filter lives there once and every chart inherits it.
 
+`where` on a series is a HyperDX search, not SQL. The search docs (read the
+same day) take `property:value`, combined with AND and OR. A series gets the
+question's `search` spelling.
+
 This writes the JSON. It does not call the API.
 """
 
@@ -30,7 +34,7 @@ def _series(question):
         "type": "time",
         "dataSource": question["source"],
         "aggFn": question["agg"],
-        "where": question["where"],
+        "where": question["search"],
         "groupBy": [question["split"]],
     }
     if question["field"] is not None:
@@ -58,7 +62,7 @@ def dashboard(service):
     return {
         "name": service,
         "query": f"{SERVICE}:{service}",
-        "tags": ["same-board", service],
+        "tags": ["one-statement", service],
         "charts": charts,
     }
 
